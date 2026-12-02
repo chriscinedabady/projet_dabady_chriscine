@@ -25,9 +25,9 @@
   }
   <a routerLink="/signup" routerLinkActive="active-link" (click)="closeSidebar()">Inscription</a>
 
-  @if (currentUser(); as user) {
+  @if (isAuthenticated()) {
     <div class="sidebar-user">
-      <p class="user-badge">Connecté : <strong>{{ user.username }}</strong></p>
+      <p class="user-badge">Connecté : <strong>{{ username() }}</strong></p>
       <button type="button" class="btn-logout" (click)="onLogout()">Se déconnecter</button>
     </div>
   }

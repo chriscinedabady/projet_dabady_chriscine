@@ -1,7 +1,9 @@
-import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { AuthService } from '../../services/auth';
+import { Store } from '@ngxs/store';
+import { Login, Logout } from '../../store/auth/auth.action';
+import { AuthState } from '../../store/auth/auth.state';
 
 @Component({
   selector: 'app-login',
@@ -11,18 +13,18 @@ import { AuthService } from '../../services/auth';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class LoginComponent {
-  private authService = inject(AuthService);
+  private store = inject(Store);
   private router = inject(Router);
   private fb = inject(FormBuilder);
 
   readonly returnUrl = input<string | undefined>();
 
-  isLoading = signal(false);
-  errorMessage = signal('');
+  readonly isAuthenticated = this.store.selectSignal(AuthState.isAuthenticated);
+  readonly username = this.store.selectSignal(AuthState.username);
 
   loginForm = this.fb.nonNullable.group({
-    identifier: ['', Validators.required],
-    password: ['', Validators.required]
+    email: ['', [Validators.required, Validators.email]],
+    nom: ['', Validators.required]
   });
 
   get f() {
@@ -35,27 +37,14 @@ export class LoginComponent {
       return;
     }
 
-    this.isLoading.set(true);
-    this.errorMessage.set('');
+    const { email, nom } = this.loginForm.getRawValue();
+    this.store.dispatch(new Login({ email, nom }));
 
-    this.authService.login(this.loginForm.getRawValue()).subscribe({
-      next: () => {
-        this.isLoading.set(false);
-        const target = this.returnUrl() || '/pollutions';
-        this.router.navigateByUrl(target);
-      },
-      error: (err) => {
-        this.isLoading.set(false);
-        if (err?.status === 0 || err?.status === 404) {
-          this.errorMessage.set(
-            "Service de connexion introuvable. Vérifiez que l'API locale (npm run dev dans api/) est bien lancée."
-          );
-          return;
-        }
-        this.errorMessage.set(
-          err?.error?.message || 'Identifiant ou mot de passe incorrect.'
-        );
-      }
-    });
+    const target = this.returnUrl() || '/pollutions';
+    this.router.navigateByUrl(target);
+  }
+
+  onLogout(): void {
+    this.store.dispatch(new Logout());
   }
 }
