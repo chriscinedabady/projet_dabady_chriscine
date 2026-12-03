@@ -29,10 +29,10 @@
     --text-main: #F0EAD6;
     --text-muted: #b8b0a1;
     --color-primary: #81B29A;
-    --color-primary-hover: #96c4af;
+    --color-primary-hover: #9fd0b9;
     --color-secondary: #E28743;
     --color-danger: #ef5350;
-    --color-danger-hover: #f44336;
+    --color-danger-hover: #ff6b6b;
     --border-color: #4a433f;
     --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
     --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.5);
@@ -52,6 +52,7 @@ body {
   font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   background-color: var(--bg-main);
   color: var(--text-main);
+  color-scheme: light dark;
   line-height: 1.6;
   transition: background-color var(--transition), color var(--transition);
 }
@@ -72,13 +73,33 @@ button {
   padding: 0.75rem 1.5rem;
   font-weight: 600;
   transition: var(--transition);
+
+  &:hover:not(:disabled) {
+    filter: brightness(1.1);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(0) scale(0.98);
+    filter: brightness(0.95);
+    box-shadow: none;
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    filter: grayscale(0.3);
+    transform: none;
+    box-shadow: none;
+  }
 }
 
 .btn-danger {
   background-color: var(--color-danger);
   color: #fff;
 
-  &:hover {
+  &:hover:not(:disabled) {
     background-color: var(--color-danger-hover);
   }
 }
