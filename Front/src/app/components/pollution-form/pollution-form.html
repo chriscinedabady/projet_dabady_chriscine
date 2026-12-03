@@ -1,77 +1,93 @@
 <form [formGroup]="pollutionForm" (ngSubmit)="onSubmit()" class="form-container" novalidate>
   <h2>{{ isEditMode() ? "Modification d'une pollution" : "Déclaration d'une nouvelle pollution" }}</h2>
 
-  <!-- Titre -->
-  <label for="titre">Titre de la pollution *</label>
-  <input id="titre" type="text" formControlName="titre" placeholder="Ex: Déchets plastiques" />
-  @if (f['titre'].touched && f['titre'].invalid) {
-    <small class="error">Le titre est obligatoire.</small>
-  }
-
-  <!-- Type de pollution -->
-  <label for="type">Type de pollution *</label>
-  <select id="type" formControlName="type">
-    <option value="" disabled>Sélectionnez un type</option>
-    @for (t of typesPollution; track t) {
-      <option [value]="t">{{ t }}</option>
+  <section class="form-group">
+    <label for="titre">Titre de la pollution *</label>
+    <input id="titre" type="text" formControlName="titre" placeholder="Ex: Déchets plastiques" />
+    @if (f['titre'].touched && f['titre'].invalid) {
+      <span class="error-text">Le titre est obligatoire.</span>
     }
-  </select>
-  @if (f['type'].touched && f['type'].invalid) {
-    <small class="error">Veuillez sélectionner un type.</small>
-  }
+  </section>
 
-  <!-- Description -->
-  <label for="description">Description *</label>
-  <textarea id="description" rows="3" formControlName="description" placeholder="Description de l'incident..."></textarea>
-  @if (f['description'].touched && f['description'].invalid) {
-    <small class="error">La description est obligatoire.</small>
-  }
-
-  <!-- Date d'observation -->
-  <label for="dateObservation">Date d'observation *</label>
-  <input id="dateObservation" type="date" [max]="dateMax" formControlName="dateObservation" />
-  @if (f['dateObservation'].touched && f['dateObservation'].invalid) {
-    @if (f['dateObservation'].errors?.['required']) {
-      <small class="error">La date est obligatoire.</small>
+  <section class="form-group">
+    <label for="type">Type de pollution *</label>
+    <select id="type" formControlName="type">
+      <option value="" disabled>Sélectionnez un type</option>
+      @for (t of typesPollution; track t) {
+        <option [value]="t">{{ t }}</option>
+      }
+    </select>
+    @if (f['type'].touched && f['type'].invalid) {
+      <span class="error-text">Veuillez sélectionner un type.</span>
     }
-    @if (f['dateObservation'].errors?.['dateFutur']) {
-      <small class="error">La date ne peut pas être dans le futur.</small>
+  </section>
+
+  <section class="form-group">
+    <label for="description">Description *</label>
+    <textarea id="description" rows="3" formControlName="description" placeholder="Description de l'incident..."></textarea>
+    @if (f['description'].touched && f['description'].invalid) {
+      <span class="error-text">La description est obligatoire.</span>
     }
-  }
+  </section>
 
-  <!-- Lieu -->
-  <label for="lieu">Lieu *</label>
-  <input id="lieu" type="text" formControlName="lieu" placeholder="Ex: Berges du Rhin" />
-  @if (f['lieu'].touched && f['lieu'].invalid) {
-    <small class="error">Le lieu est obligatoire.</small>
-  }
+  <div class="form-row">
+    <section class="form-group">
+      <label for="dateObservation">Date d'observation *</label>
+      <input id="dateObservation" type="date" [max]="dateMax" formControlName="dateObservation" />
+      @if (f['dateObservation'].touched && f['dateObservation'].invalid) {
+        @if (f['dateObservation'].errors?.['required']) {
+          <span class="error-text">La date est obligatoire.</span>
+        }
+        @if (f['dateObservation'].errors?.['dateFutur']) {
+          <span class="error-text">La date ne peut pas être dans le futur.</span>
+        }
+      }
+    </section>
 
-  <!-- Coordonnées géographiques -->
-  <label for="latitude">Latitude * (-90 à 90)</label>
-  <input id="latitude" type="number" step="any" formControlName="latitude" placeholder="48.5839" />
-  @if (f['latitude'].touched && f['latitude'].invalid) {
-    <small class="error">Latitude valide requise (-90 à 90).</small>
-  }
+    <section class="form-group">
+      <label for="dangerosite">Dangerosité (0 à 100) *</label>
+      <input id="dangerosite" type="number" formControlName="dangerosite" placeholder="50" min="0" max="100" />
+      @if (f['dangerosite'].touched && f['dangerosite'].invalid) {
+        <span class="error-text">Niveau requis entre 0 et 100.</span>
+      }
+    </section>
+  </div>
 
-  <label for="longitude">Longitude * (-180 à 180)</label>
-  <input id="longitude" type="number" step="any" formControlName="longitude" placeholder="7.7455" />
-  @if (f['longitude'].touched && f['longitude'].invalid) {
-    <small class="error">Longitude valide requise (-180 à 180).</small>
-  }
+  <section class="form-group">
+    <label for="lieu">Lieu *</label>
+    <input id="lieu" type="text" formControlName="lieu" placeholder="Ex: Berges du Rhin" />
+    @if (f['lieu'].touched && f['lieu'].invalid) {
+      <span class="error-text">Le lieu est obligatoire.</span>
+    }
+  </section>
 
-  <!-- Dangerosité -->
-  <label for="dangerosite">Dangerosité (0 à 100) *</label>
-  <input id="dangerosite" type="number" formControlName="dangerosite" placeholder="50" min="0" max="100" />
-  @if (f['dangerosite'].touched && f['dangerosite'].invalid) {
-    <small class="error">Veuillez renseigner un niveau entre 0 et 100.</small>
-  }
+  <div class="form-row">
+    <section class="form-group">
+      <label for="latitude">Latitude * (-90 à 90)</label>
+      <input id="latitude" type="number" step="any" formControlName="latitude" placeholder="48.5839" />
+      @if (f['latitude'].touched && f['latitude'].invalid) {
+        <span class="error-text">Latitude valide requise (-90 à 90).</span>
+      }
+    </section>
 
-  <!-- Photo optionnelle -->
-  <label for="photoUrl">Photo (URL) - Optionnel</label>
-  <input id="photoUrl" type="url" formControlName="photoUrl" placeholder="https://..." />
-  @if (f['photoUrl'].touched && f['photoUrl'].invalid) {
-    <small class="error">Veuillez renseigner une URL http:// ou https:// valide.</small>
-  }
+    <section class="form-group">
+      <label for="longitude">Longitude * (-180 à 180)</label>
+      <input id="longitude" type="number" step="any" formControlName="longitude" placeholder="7.7455" />
+      @if (f['longitude'].touched && f['longitude'].invalid) {
+        <span class="error-text">Longitude valide requise (-180 à 180).</span>
+      }
+    </section>
+  </div>
 
-  <button type="submit">{{ isEditMode() ? "Enregistrer les modifications" : "Déclarer" }}</button>
+  <section class="form-group">
+    <label for="photoUrl">Photo (URL) - Optionnel</label>
+    <input id="photoUrl" type="url" formControlName="photoUrl" placeholder="https://..." />
+    @if (f['photoUrl'].touched && f['photoUrl'].invalid) {
+      <span class="error-text">Veuillez renseigner une URL http:// ou https:// valide.</span>
+    }
+  </section>
+
+  <button type="submit" [disabled]="pollutionForm.invalid">
+    {{ isEditMode() ? "Enregistrer les modifications" : "Déclarer" }}
+  </button>
 </form>

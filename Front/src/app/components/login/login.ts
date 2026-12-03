@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Store } from '@ngxs/store';
+import { AuthService } from '../../services/auth';
 import { Login, Logout } from '../../store/auth/auth.action';
 import { AuthState } from '../../store/auth/auth.state';
 
@@ -13,6 +14,7 @@ import { AuthState } from '../../store/auth/auth.state';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class LoginComponent {
+  private authService = inject(AuthService);
   private store = inject(Store);
   private router = inject(Router);
   private fb = inject(FormBuilder);
@@ -22,9 +24,12 @@ export class LoginComponent {
   readonly isAuthenticated = this.store.selectSignal(AuthState.isAuthenticated);
   readonly username = this.store.selectSignal(AuthState.username);
 
+  isLoading = signal(false);
+  errorMessage = signal('');
+
   loginForm = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
-    nom: ['', Validators.required]
+    password: ['', Validators.required]
   });
 
   get f() {
@@ -37,14 +42,29 @@ export class LoginComponent {
       return;
     }
 
-    const { email, nom } = this.loginForm.getRawValue();
-    this.store.dispatch(new Login({ email, nom }));
+    this.isLoading.set(true);
+    this.errorMessage.set('');
 
-    const target = this.returnUrl() || '/pollutions';
-    this.router.navigateByUrl(target);
+    const { email, password } = this.loginForm.getRawValue();
+
+    this.authService.login({ identifier: email, password }).subscribe({
+      next: (user) => {
+        this.isLoading.set(false);
+        this.store.dispatch(new Login({ email: user.email, nom: user.username }));
+        const target = this.returnUrl() || '/pollutions';
+        this.router.navigateByUrl(target);
+      },
+      error: (err) => {
+        this.isLoading.set(false);
+        this.errorMessage.set(
+          err?.error?.message || 'Identifiant ou mot de passe incorrect.'
+        );
+      }
+    });
   }
 
   onLogout(): void {
+    this.authService.logout();
     this.store.dispatch(new Logout());
   }
 }

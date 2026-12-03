@@ -54,7 +54,22 @@
       }
     </section>
 
-    <button type="submit" [disabled]="signupForm.invalid || isLoading()">
+    <section class="form-group">
+      <label for="confirmPassword">Confirmer le mot de passe</label>
+      <input
+        type="password"
+        id="confirmPassword"
+        name="confirmPassword"
+        [(ngModel)]="confirmPassword"
+        required
+        #confirmPasswordInput="ngModel"
+      />
+      @if (confirmPasswordInput.touched && (confirmPasswordInput.invalid || passwordsMismatch)) {
+        <span class="error-text">Les mots de passe ne correspondent pas.</span>
+      }
+    </section>
+
+    <button type="submit" [disabled]="signupForm.invalid || passwordsMismatch || isLoading()">
       @if (isLoading()) {
         <span>Chargement...</span>
       } @else {

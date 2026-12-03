@@ -1,0 +1,52 @@
+<main class="container">
+  <header class="page-header">
+    <h2>Mes Favoris ({{ favoritesCount() }})</h2>
+
+    @if (favoritesCount() > 0) {
+      <button type="button" class="btn-danger" (click)="onClearFavorites()">
+        Vider tous mes favoris
+      </button>
+    }
+  </header>
+
+  <section class="card-grid">
+    @for (pollution of favorites(); track pollution.id) {
+      <article class="card">
+        @if (pollution.photoUrl) {
+          <figure class="card-figure">
+            <img [src]="pollution.photoUrl" [alt]="pollution.titre" loading="lazy" />
+          </figure>
+        }
+
+        <header class="card-header">
+          <h3>{{ pollution.titre }}</h3>
+          <button
+            type="button"
+            class="btn-favorite is-favorite"
+            (click)="onRemoveFavorite(pollution.id)"
+            aria-label="Retirer des favoris"
+            title="Retirer des favoris"
+          >
+            ★
+          </button>
+        </header>
+
+        <p><strong>Type :</strong> {{ pollution.type }}</p>
+        <p><strong>Lieu :</strong> {{ pollution.lieu }}</p>
+        <p><strong>Date :</strong> {{ pollution.dateObservation | date:'dd/MM/yyyy' }}</p>
+
+        <footer class="actions">
+          <a class="btn-detail" [routerLink]="['/pollutions', pollution.id]">Voir détail</a>
+          <button type="button" class="btn-remove" (click)="onRemoveFavorite(pollution.id)">
+            Retirer
+          </button>
+        </footer>
+      </article>
+    } @empty {
+      <div class="empty-state">
+        <p class="empty-message">Aucun favori enregistré</p>
+        <a routerLink="/pollutions" class="btn-back">Parcourir les pollutions</a>
+      </div>
+    }
+  </section>
+</main>

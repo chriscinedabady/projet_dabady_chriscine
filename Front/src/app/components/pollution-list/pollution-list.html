@@ -1,5 +1,11 @@
 <main class="container">
-  <h2>Liste des pollutions recensées</h2>
+  <header class="page-header">
+    <h2>Liste des pollutions recensées</h2>
+    <a routerLink="/favoris" class="btn-favorites-link" aria-label="Voir mes favoris">
+      <span>★ Favoris</span>
+      <span class="favorites-badge">{{ favoritesCount() }}</span>
+    </a>
+  </header>
 
   <section class="filters" aria-label="Filtres de recherche">
     <input
@@ -30,7 +36,20 @@
               <img [src]="pollution.photoUrl" [alt]="pollution.titre" loading="lazy" />
             </figure>
           }
-          <h3>{{ pollution.titre }}</h3>
+          <header class="card-header">
+            <h3>{{ pollution.titre }}</h3>
+            <button
+              type="button"
+              class="btn-favorite"
+              [class.is-favorite]="isFavorite(pollution.id)"
+              (click)="onToggleFavorite(pollution)"
+              [attr.aria-pressed]="isFavorite(pollution.id)"
+              [attr.aria-label]="isFavorite(pollution.id) ? 'Retirer des favoris' : 'Ajouter aux favoris'"
+              [title]="isFavorite(pollution.id) ? 'Retirer des favoris' : 'Ajouter aux favoris'"
+            >
+              {{ isFavorite(pollution.id) ? '★' : '☆' }}
+            </button>
+          </header>
           <p><strong>Type :</strong> {{ pollution.type }}</p>
           <p><strong>Lieu :</strong> {{ pollution.lieu }}</p>
           <p><strong>Date :</strong> {{ pollution.dateObservation | date:'dd/MM/yyyy' }}</p>

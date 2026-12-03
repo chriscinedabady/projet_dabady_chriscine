@@ -19,20 +19,28 @@
   <h3>Navigation</h3>
   @if (isAuthenticated()) {
     <a routerLink="/pollutions" routerLinkActive="active-link" (click)="closeSidebar()">Liste des pollutions</a>
+    <a routerLink="/favoris" routerLinkActive="active-link" class="nav-favorites" (click)="closeSidebar()">
+      <span>Favoris</span>
+      <span class="favorites-badge">{{ favoritesCount() }}</span>
+    </a>
     <a routerLink="/nouvelle-pollution" routerLinkActive="active-link" (click)="closeSidebar()">Déclarer une pollution</a>
-  } @else {
-    <a routerLink="/login" routerLinkActive="active-link" (click)="closeSidebar()">Connexion</a>
-  }
-  <a routerLink="/signup" routerLinkActive="active-link" (click)="closeSidebar()">Inscription</a>
 
-  @if (isAuthenticated()) {
     <div class="sidebar-user">
       <p class="user-badge">Connecté : <strong>{{ username() }}</strong></p>
       <button type="button" class="btn-logout" (click)="onLogout()">Se déconnecter</button>
     </div>
+  } @else {
+    <a routerLink="/login" routerLinkActive="active-link" (click)="closeSidebar()">Connexion</a>
+    <a routerLink="/signup" routerLinkActive="active-link" (click)="closeSidebar()">Inscription</a>
   }
 </nav>
 
 <main>
   <router-outlet></router-outlet>
 </main>
+
+@if (toastMessage()) {
+  <div class="toast" role="status" aria-live="polite">
+    {{ toastMessage() }}
+  </div>
+}
