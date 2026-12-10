@@ -14,6 +14,11 @@ export const POLLUTION_ROUTES: Routes = [
       )
   },
   {
+    path: 'favoris',
+    loadComponent: () =>
+      import('../components/favorites/favorites').then((m) => m.FavoritesComponent)
+  },
+  {
     path: 'nouvelle-pollution',
     loadComponent: () =>
       import('../components/pollution-form/pollution-form').then((m) => m.PollutionForm)

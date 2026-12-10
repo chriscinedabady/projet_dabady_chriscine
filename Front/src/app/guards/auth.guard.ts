@@ -1,22 +1,24 @@
 import { inject } from '@angular/core';
-import { CanActivateFn, CanMatchFn, Router } from '@angular/router';
-import { AuthService } from '../services/auth';
+import { CanActivateFn, Router } from '@angular/router';
+import { Store } from '@ngxs/store';
+import { AuthState } from '../store/auth/auth.state';
 
 /**
- * Protège les routes nécessitant une authentification.
+ * Protège les routes nécessitant une authentification en lisant le Store NGXS.
  * Redirige vers /login en conservant l'URL demandée dans returnUrl.
  */
-export const authGuard: CanMatchFn = (_route, segments) => {
-  const authService = inject(AuthService);
+export const authGuard: CanActivateFn = (_route, state) => {
+  const store = inject(Store);
   const router = inject(Router);
 
-  if (authService.isAuthenticated()) {
+  const isAuthenticated = store.selectSnapshot(AuthState.isAuthenticated);
+
+  if (isAuthenticated) {
     return true;
   }
 
-  const returnUrl = '/' + segments.map((s) => s.path).join('/');
   return router.createUrlTree(['/login'], {
-    queryParams: { returnUrl }
+    queryParams: { returnUrl: state.url }
   });
 };
 
@@ -25,10 +27,12 @@ export const authGuard: CanMatchFn = (_route, segments) => {
  * en le redirigeant vers /pollutions.
  */
 export const guestGuard: CanActivateFn = () => {
-  const authService = inject(AuthService);
+  const store = inject(Store);
   const router = inject(Router);
 
-  if (authService.isAuthenticated()) {
+  const isAuthenticated = store.selectSnapshot(AuthState.isAuthenticated);
+
+  if (isAuthenticated) {
     return router.createUrlTree(['/pollutions']);
   }
 

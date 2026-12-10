@@ -1,8 +1,10 @@
 import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { Store } from '@ngxs/store';
 import { AuthService } from '../../services/auth';
 import { SignUpPayload, User } from '../../models/user';
+import { AuthState } from '../../store/auth/auth.state';
 
 @Component({
   selector: 'app-signup',
@@ -13,8 +15,9 @@ import { SignUpPayload, User } from '../../models/user';
 })
 export class SignupComponent {
   private authService = inject(AuthService);
+  private store = inject(Store);
 
-  readonly isAuthenticated = this.authService.isAuthenticated;
+  readonly isAuthenticated = this.store.selectSignal(AuthState.isAuthenticated);
 
   users = signal<User[]>([]);
   isLoading = signal(false);
@@ -26,6 +29,11 @@ export class SignupComponent {
     email: '',
     password: ''
   };
+  confirmPassword = '';
+
+  get passwordsMismatch(): boolean {
+    return this.confirmPassword.length > 0 && this.formData.password !== this.confirmPassword;
+  }
 
   constructor() {
     effect(() => {
@@ -49,7 +57,7 @@ export class SignupComponent {
   }
 
   onSubmit(form: NgForm): void {
-    if (form.invalid) {
+    if (form.invalid || this.formData.password !== this.confirmPassword) {
       return;
     }
 
@@ -62,6 +70,7 @@ export class SignupComponent {
         this.isLoading.set(false);
         this.successMessage.set(`Inscription réussie ! Bienvenue ${createdUser.username}.`);
         form.resetForm();
+        this.confirmPassword = '';
         if (this.isAuthenticated()) {
           this.loadUsers();
         }

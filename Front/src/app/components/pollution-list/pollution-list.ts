@@ -2,9 +2,12 @@ import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } 
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { Store } from '@ngxs/store';
 import { PollutionService } from '../../services/pollution';
 import { Pollution } from '../../models/pollution.model';
 import { POLLUTION_TYPES } from '../../models/pollution.constants';
+import { RemoveFavorite, ToggleFavorite } from '../../store/favorites/favorites.actions';
+import { FavoritesState } from '../../store/favorites/favorites.state';
 
 @Component({
   selector: 'app-pollution-list',
@@ -15,8 +18,11 @@ import { POLLUTION_TYPES } from '../../models/pollution.constants';
 })
 export class PollutionListComponent implements OnInit {
   private pollutionService = inject(PollutionService);
+  private store = inject(Store);
 
   private rawPollutions = signal<Pollution[]>([]);
+  private isFavoriteFn = this.store.selectSignal(FavoritesState.isFavorite);
+  readonly favoritesCount = this.store.selectSignal(FavoritesState.countFavorites);
   readonly pollutionTypes = POLLUTION_TYPES;
 
   isLoading = signal<boolean>(true);
@@ -50,6 +56,14 @@ export class PollutionListComponent implements OnInit {
     });
   }
 
+  isFavorite(id: number | undefined): boolean {
+    return this.isFavoriteFn()(id);
+  }
+
+  onToggleFavorite(pollution: Pollution): void {
+    this.store.dispatch(new ToggleFavorite(pollution));
+  }
+
   onDelete(id: number | undefined): void {
     if (id === undefined) return;
 
@@ -57,6 +71,7 @@ export class PollutionListComponent implements OnInit {
       this.pollutionService.deletePollution(id).subscribe({
         next: () => {
           this.rawPollutions.update((list) => list.filter((p) => p.id !== id));
+          this.store.dispatch(new RemoveFavorite(id));
         },
         error: (err) => {
           console.error('Erreur lors de la suppression :', err);

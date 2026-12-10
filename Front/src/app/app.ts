@@ -1,6 +1,10 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { AuthService } from './services/auth';
+import { Store } from '@ngxs/store';
+import { Logout } from './store/auth/auth.action';
+import { AuthState } from './store/auth/auth.state';
+import { FavoritesState } from './store/favorites/favorites.state';
+import { ToastService } from './services/toast';
 
 @Component({
   selector: 'app-root',
@@ -10,12 +14,16 @@ import { AuthService } from './services/auth';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class App {
-  private authService = inject(AuthService);
+  private store = inject(Store);
   private router = inject(Router);
+  private toastService = inject(ToastService);
 
   sidebarOpen = signal(false);
-  readonly currentUser = this.authService.currentUser;
-  readonly isAuthenticated = this.authService.isAuthenticated;
+  readonly toastMessage = this.toastService.message;
+  readonly currentUser = this.store.selectSignal(AuthState.user);
+  readonly username = this.store.selectSignal(AuthState.username);
+  readonly isAuthenticated = this.store.selectSignal(AuthState.isAuthenticated);
+  readonly favoritesCount = this.store.selectSignal(FavoritesState.countFavorites);
 
   toggleSidebar(): void {
     this.sidebarOpen.update((open) => !open);
@@ -26,7 +34,7 @@ export class App {
   }
 
   onLogout(): void {
-    this.authService.logout();
+    this.store.dispatch(new Logout());
     this.closeSidebar();
     this.router.navigate(['/login']);
   }

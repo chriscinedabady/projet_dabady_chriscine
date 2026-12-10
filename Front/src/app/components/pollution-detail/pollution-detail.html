@@ -5,7 +5,18 @@
     <p class="error-message">Impossible de charger cette pollution.</p>
   } @else if (pollutionResource.value(); as p) {
     <article class="card-detail">
-      <h2>{{ p.titre }}</h2>
+      <header class="detail-header">
+        <h2>{{ p.titre }}</h2>
+        <button
+          type="button"
+          class="btn-favorite"
+          [class.is-favorite]="isFavorite(p.id)"
+          (click)="onToggleFavorite(p)"
+          [attr.aria-pressed]="isFavorite(p.id)"
+        >
+          {{ isFavorite(p.id) ? '★ Retirer des favoris' : '☆ Ajouter aux favoris' }}
+        </button>
+      </header>
       
       @if (p.photoUrl) {
         <figure class="detail-figure">
